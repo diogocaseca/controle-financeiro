@@ -1,11 +1,9 @@
 {% extends "base.html" %}
+{% from "_macros.html" import quadro_novo with context %}
 {% set aba = 'contas' %}
 {% block conteudo %}
 <div class="cabecalho"><div><h1>Contas</h1><div class="sub">A fatura de cada cartão entra como uma linha na conta corrente que a paga. “Marcação ✓” liga o botão de confirmado nos lançamentos da conta; a linha da fatura segue a conta que a paga. “Fecha dia” (cartões): a partir desse dia a fatura do mês trava, evitando lançar no mês errado; dá para destravar no próprio mês.</div></div></div>
-<div class="pilha">
-{% for c in [none] + contas %}
-<section class="card">
-  <h2>{{ c.nome if c else 'Nova conta' }}</h2>
+{% macro form_conta(c) %}
   <form method="post" action="{{ base }}/contas" class="linha-form" style="margin:0;align-items:end">
     <input type="hidden" name="id" value="{{ c.id if c else '' }}">
     <div class="larga"><label>Nome</label><input name="nome" value="{{ c.nome if c else '' }}" required></div>
@@ -24,6 +22,17 @@
     {% if c %}<label style="flex:0 0 auto;display:flex;gap:6px;align-items:center;color:var(--text);margin-bottom:10px"><input type="checkbox" name="ativa" value="1" {{ 'checked' if c.ativa }}> Ativa</label>{% endif %}
     <button style="flex:0 0 auto">{{ 'Salvar' if c else 'Criar' }}</button>
   </form>
+{% endmacro %}
+
+{% call quadro_novo("contas", "Nova conta", form_aberto) %}
+{{ form_conta(none) }}
+{% endcall %}
+
+<div class="pilha">
+{% for c in contas %}
+<section class="card">
+  <h2>{{ c.nome }}</h2>
+{{ form_conta(c) }}
 </section>
 {% endfor %}
 </div>

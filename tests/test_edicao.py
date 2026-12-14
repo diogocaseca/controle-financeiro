@@ -326,7 +326,7 @@ def test_controle_separado_por_mes(cliente):
 
 
 def test_quadro_de_insercao_escondido_e_lembrado(cliente):
-    telas = {"recorrentes": "/recorrentes", "parceladas": "/parceladas", "controles": "/controles"}
+    telas = {"recorrentes": "/recorrentes", "parceladas": "/parceladas", "controles": "/controles", "contas": "/contas"}
     for tela, url in telas.items():
         r = cliente.get(url).text
         assert f'<details  data-tela="{tela}"' in r  # começa escondido (sem "open")
@@ -339,6 +339,9 @@ def test_quadro_de_insercao_escondido_e_lembrado(cliente):
     cliente.post("/preferencias/formulario", data={"tela": "parceladas", "aberto": "0"})
     assert '<details  data-tela="parceladas"' in cliente.get("/parceladas").text
 
-    assert cliente.post("/preferencias/formulario", data={"tela": "contas", "aberto": "1"}).status_code == 400
+    assert cliente.post("/preferencias/formulario", data={"tela": "mes", "aberto": "1"}).status_code == 400
     # o formulário continua dentro da página (abre sem JavaScript)
     assert 'action="/recorrentes"' in cliente.get("/recorrentes").text
+    contas = cliente.get("/contas").text
+    assert contas.count('action="/contas"') == 3  # nova + as 2 contas padrão
+    assert "Nova conta" in contas and ">Criar</button>" in contas

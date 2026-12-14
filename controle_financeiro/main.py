@@ -592,7 +592,7 @@ def listar_controles(request: Request, _u: Usuario = Logado, db: Session = Depen
 # ------------------------------------------------------------- preferências ---
 
 # Telas cujo quadro de inserção pode ser escondido (começa escondido).
-_TELAS_FORM = {"recorrentes", "parceladas", "controles"}
+_TELAS_FORM = {"recorrentes", "parceladas", "controles", "contas"}
 
 
 def _form_aberto(db: Session, tela: str) -> bool:
@@ -704,7 +704,8 @@ def excluir_movimento(request: Request, mid: int, _u: Usuario = Logado, db: Sess
 
 @app.get("/contas")
 def listar_contas(request: Request, _u: Usuario = Logado, db: Session = Depends(banco.get_db)):
-    return render(request, "contas.html", contas=db.scalars(select(Conta).order_by(Conta.ordem, Conta.id)).all())
+    return render(request, "contas.html", contas=db.scalars(select(Conta).order_by(Conta.ordem, Conta.id)).all(),
+                  form_aberto=_form_aberto(db, "contas"))
 
 
 @app.post("/contas")
