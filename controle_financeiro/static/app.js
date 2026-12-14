@@ -156,3 +156,16 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") limpar(); });
 })();
+
+// Quadros "Novo…" (Fixos, Parcelados, Dívidas & poupanças): grava no servidor se ficou
+// aberto ou escondido, para valer em todos os aparelhos.
+document.addEventListener("DOMContentLoaded", () => {
+  for (const det of document.querySelectorAll(".quadro-novo details[data-tela]")) {
+    det.addEventListener("toggle", () => {
+      const dados = new FormData();
+      dados.set("tela", det.dataset.tela);
+      dados.set("aberto", det.open ? "1" : "0");
+      fetch(det.dataset.url, { method: "POST", body: dados, credentials: "same-origin" }).catch(() => {});
+    });
+  }
+});

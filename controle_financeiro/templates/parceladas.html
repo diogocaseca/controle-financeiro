@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import valor, secao_ocultavel %}
+{% from "_macros.html" import valor, secao_ocultavel, quadro_novo with context %}
 {% set aba = 'parc' %}
 {% block conteudo %}
 <div class="cabecalho"><div><h1>Compras parceladas</h1><div class="sub">Cada parcela é lançada no mês certo e o “5/10” avança sozinho.</div></div></div>
@@ -23,14 +23,13 @@
 </table>
 {% endmacro %}
 
-<section class="card" style="margin-bottom:16px">
-  <h2>Nova compra parcelada</h2>
+{% call quadro_novo("parceladas", "Nova compra parcelada", form_aberto) %}
   <form method="post" action="{{ base }}/parceladas">
     {% set p = none %}
     {% include "_form_parcelada.html" %}
     <p><button>Lançar parcelas</button></p>
   </form>
-</section>
+{% endcall %}
 
 <section class="card">
   {% if andamento %}{{ tabela(andamento) }}{% else %}<div class="vazio">Nenhuma compra parcelada em andamento.</div>{% endif %}

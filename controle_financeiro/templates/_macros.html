@@ -41,3 +41,17 @@
   </details>
 </nav>
 {%- endmacro %}
+
+{# Quadro de inserção que pode ser escondido; o estado (aberto/escondido) fica no banco
+   e vale em todos os aparelhos. Funciona sem JavaScript (o JS só grava a escolha). #}
+{% macro quadro_novo(tela, titulo, aberto) -%}
+<section class="card quadro-novo" style="margin-bottom:16px">
+  <details {{ 'open' if aberto }} data-tela="{{ tela }}" data-url="{{ base }}/preferencias/formulario">
+    <summary>
+      <h2>{{ titulo }}</h2>
+      <span class="qn-botao"><span class="qn-esconder">Esconder ▲</span><span class="qn-mostrar">Mostrar ▼</span></span>
+    </summary>
+    <div class="qn-corpo">{{ caller() }}</div>
+  </details>
+</section>
+{%- endmacro %}

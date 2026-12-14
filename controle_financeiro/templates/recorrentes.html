@@ -1,17 +1,16 @@
 {% extends "base.html" %}
-{% from "_macros.html" import valor, secao_ocultavel %}
+{% from "_macros.html" import valor, secao_ocultavel, quadro_novo with context %}
 {% set aba = 'rec' %}
 {% block conteudo %}
 <div class="cabecalho"><div><h1>Fixos do mês</h1><div class="sub">Salário, contas fixas e verbas. São lançados automaticamente em cada mês novo.</div></div></div>
 
-<section class="card" style="margin-bottom:16px">
-  <h2>Novo fixo</h2>
+{% call quadro_novo("recorrentes", "Novo fixo", form_aberto) %}
   <form method="post" action="{{ base }}/recorrentes">
     {% set r = none %}
     {% include "_form_recorrente.html" %}
     <button>Adicionar</button>
   </form>
-</section>
+{% endcall %}
 
 <section class="card">
   <table>

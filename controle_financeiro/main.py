@@ -20,7 +20,7 @@ from .dinheiro import (
     para_entrada,
 )
 from .models import (
-    Conta, Controle, FaturaConfirmada, Lancamento, Movimento, Parcelada, Recorrente, Usuario,
+    Configuracao, Conta, Controle, FaturaConfirmada, Lancamento, Movimento, Parcelada, Recorrente, Usuario,
 )
 
 AQUI = Path(__file__).parent
@@ -372,6 +372,7 @@ def listar_recorrentes(request: Request, _u: Usuario = Logado, db: Session = Dep
     todos = db.scalars(select(Recorrente).order_by(Recorrente.conta_id, Recorrente.ordem, Recorrente.id)).all()
     return render(
         request, "recorrentes.html",
+        form_aberto=_form_aberto(db, "recorrentes"),
         ativos=[r for r in todos if r.fim is None or r.fim >= hoje],
         encerrados=[r for r in todos if r.fim is not None and r.fim < hoje],
         contas=db.scalars(select(Conta).where(Conta.ativa).order_by(Conta.ordem)).all(),
@@ -490,6 +491,7 @@ def listar_parceladas(request: Request, _u: Usuario = Logado, db: Session = Depe
     todas = db.scalars(select(Parcelada).order_by(Parcelada.primeira.desc())).all()
     return render(
         request, "parceladas.html", hoje=hoje,
+        form_aberto=_form_aberto(db, "parceladas"),
         andamento=[p for p in todas if p.primeira + p.parcelas - 1 >= hoje],
         quitadas=[p for p in todas if p.primeira + p.parcelas - 1 < hoje],
         cartoes=db.scalars(select(Conta).where(Conta.ativa).order_by(Conta.tipo, Conta.ordem)).all(),
@@ -583,7 +585,29 @@ def excluir_parcelada(request: Request, pid: int, _u: Usuario = Logado, db: Sess
 @app.get("/controles")
 def listar_controles(request: Request, _u: Usuario = Logado, db: Session = Depends(banco.get_db)):
     controles = db.scalars(select(Controle).order_by(Controle.ativo.desc(), Controle.grupo, Controle.nome)).all()
-    return render(request, "controles.html", controles=[(c, sum(m.valor for m in c.movimentos)) for c in controles])
+    return render(request, "controles.html", controles=[(c, sum(m.valor for m in c.movimentos)) for c in controles],
+                  form_aberto=_form_aberto(db, "controles"))
+
+
+# ------------------------------------------------------------- preferências ---
+
+# Telas cujo quadro de inserção pode ser escondido (começa escondido).
+_TELAS_FORM = {"recorrentes", "parceladas", "controles"}
+
+
+def _form_aberto(db: Session, tela: str) -> bool:
+    c = db.get(Configuracao, f"form_aberto.{tela}")
+    return c is not None and c.valor == "1"
+
+
+@app.post("/preferencias/formulario", status_code=204)
+def salvar_form_aberto(
+    tela: str = Form(...), aberto: str = Form(...), _u: Usuario = Logado, db: Session = Depends(banco.get_db),
+):
+    if tela not in _TELAS_FORM:
+        raise HTTPException(400)
+    db.merge(Configuracao(chave=f"form_aberto.{tela}", valor="1" if aberto == "1" else "0"))
+    db.commit()
 
 
 @app.post("/controles")

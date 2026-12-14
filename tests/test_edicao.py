@@ -323,3 +323,22 @@ def test_controle_separado_por_mes(cliente):
     assert r.index("Dezembro 2026") < r.index("Novembro 2026") < r.index("Outubro 2026")
     assert 'no mês <span class="neg">-920,76</span> · saldo <span class="neg">-920,76</span>' in r  # outubro
     assert 'no mês <span class="pos">+1.000,00</span> · saldo <span class="pos">157,73</span>' in r  # dezembro
+
+
+def test_quadro_de_insercao_escondido_e_lembrado(cliente):
+    telas = {"recorrentes": "/recorrentes", "parceladas": "/parceladas", "controles": "/controles"}
+    for tela, url in telas.items():
+        r = cliente.get(url).text
+        assert f'<details  data-tela="{tela}"' in r  # começa escondido (sem "open")
+        assert "Mostrar ▼" in r and "Esconder ▲" in r
+
+    assert cliente.post("/preferencias/formulario", data={"tela": "parceladas", "aberto": "1"}).status_code == 204
+    assert '<details open data-tela="parceladas"' in cliente.get("/parceladas").text
+    assert '<details  data-tela="recorrentes"' in cliente.get("/recorrentes").text  # cada tela tem a sua
+
+    cliente.post("/preferencias/formulario", data={"tela": "parceladas", "aberto": "0"})
+    assert '<details  data-tela="parceladas"' in cliente.get("/parceladas").text
+
+    assert cliente.post("/preferencias/formulario", data={"tela": "contas", "aberto": "1"}).status_code == 400
+    # o formulário continua dentro da página (abre sem JavaScript)
+    assert 'action="/recorrentes"' in cliente.get("/recorrentes").text

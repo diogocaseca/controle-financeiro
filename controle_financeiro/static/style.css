@@ -77,6 +77,18 @@ main:has(.barra-tempo) { padding-bottom: calc(110px + env(safe-area-inset-bottom
 }
 .bt-opcoes a:hover, .bt-opcoes button:hover { background: var(--surface-2); text-decoration: none; }
 
+/* quadro "Novo…" que pode ser escondido */
+.quadro-novo summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  cursor: pointer; list-style: none; user-select: none;
+}
+.quadro-novo summary::-webkit-details-marker { display: none; }
+.quadro-novo summary h2 { margin: 0; }
+.quadro-novo details[open] > summary { margin-bottom: 12px; }
+.qn-botao { font-size: 13px; color: var(--muted); padding: 4px 10px; border: 1px solid var(--border); border-radius: 999px; white-space: nowrap; }
+.quadro-novo summary:hover .qn-botao { color: var(--accent); border-color: var(--accent); }
+.quadro-novo details[open] .qn-mostrar, .quadro-novo details:not([open]) .qn-esconder { display: none; }
+
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; }
 .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; align-items: start; }
 .pilha > * + * { margin-top: 16px; }
