@@ -159,7 +159,7 @@
     <tbody>
     {% for rc in resumo.controles %}
       <tr>
-        <td><a href="{{ base }}/controles/{{ rc.controle.id }}">{{ rc.controle.nome }}</a></td>
+        <td><a href="{{ base }}/controles/{{ rc.controle.id }}#mes-{{ comp }}" title="Ver os movimentos de {{ nome_comp(comp) }}">{{ rc.controle.nome }}</a></td>
         <td class="esconde-m expr">{% for m in rc.movimentos_mes %}{{ m.descricao }} {{ m.valor|brl(True) }}{% if not loop.last %} · {% endif %}{% endfor %}</td>
         <td class="num">{{ valor(rc.saldo) }}</td>
       </tr>

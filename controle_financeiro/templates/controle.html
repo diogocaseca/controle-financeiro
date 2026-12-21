@@ -19,14 +19,14 @@
       <thead><tr><th>Descrição</th><th class="num">Valor</th><th class="num esconde-m">Saldo</th><th></th></tr></thead>
       <tbody>
       {% for mes in meses %}
-        <tr class="separador-mes">
+        <tr class="separador-mes" data-comp="{{ mes.comp }}">
           <td colspan="4">
             <span>{{ nome_comp(mes.comp) }}</span>
             <span class="resumo-mes">no mês {{ valor(mes.total, True) }} · saldo {{ valor(mes.saldo) }}</span>
           </td>
         </tr>
       {% for m, acumulado in mes.linhas %}
-        <tr>
+        <tr data-comp="{{ mes.comp }}">
           <td>{{ m.descricao }}{% if m.recorrente_id %}<span class="tag cinza">fixo</span>{% endif %}{% if m.valor_expr|eh_expr %}<div class="expr">= {{ m.valor_expr }}</div>{% endif %}</td>
           <td class="num">{{ valor(m.valor, True) }}</td>
           <td class="num esconde-m">{{ valor(acumulado) }}</td>
@@ -56,4 +56,21 @@
     </form>
   </section>
 </div>
+<script>
+// Vindo do mês (link com #mes-N): rola até os movimentos daquele mês e destaca o grupo.
+// Sem movimentos nesse mês, vai para o mês anterior mais próximo (o saldo vem dele).
+(() => {
+  const m = location.hash.match(/^#mes-(\d+)$/);
+  if (!m) return;
+  const alvo = +m[1];
+  const seps = [...document.querySelectorAll("tr.separador-mes[data-comp]")];  // mais recente primeiro
+  const sep = seps.find((s) => +s.dataset.comp <= alvo) || seps[seps.length - 1];
+  if (!sep) return;
+  const comp = sep.dataset.comp;
+  document.querySelectorAll(`tr[data-comp="${comp}"]`).forEach((tr) => tr.classList.add("destaque"));
+  // desconta a barra fixa do topo (a altura muda no celular)
+  const topo = document.querySelector("header.topo")?.getBoundingClientRect().height || 0;
+  window.scrollTo({ top: sep.getBoundingClientRect().top + window.scrollY - topo - 12 });
+})();
+</script>
 {% endblock %}

@@ -323,6 +323,10 @@ def test_controle_separado_por_mes(cliente):
     assert r.index("Dezembro 2026") < r.index("Novembro 2026") < r.index("Outubro 2026")
     assert 'no mês <span class="neg">-920,76</span> · saldo <span class="neg">-920,76</span>' in r  # outubro
     assert 'no mês <span class="pos">+1.000,00</span> · saldo <span class="pos">157,73</span>' in r  # dezembro
+    # âncora por mês, usada pelo link da visão mensal
+    out = 2026 * 12 + 9
+    assert f'<tr class="separador-mes" data-comp="{out}">' in r and f'<tr data-comp="{out}">' in r
+    assert f'/controles/1#mes-{out}' in cliente.get("/mes/2026/10").text
 
 
 def test_quadro_de_insercao_escondido_e_lembrado(cliente):
