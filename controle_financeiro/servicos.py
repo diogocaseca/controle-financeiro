@@ -347,7 +347,7 @@ def _montar(
         valores = [ln.efetivo for ln in linhas] + [k.total for k in meus_cartoes]
         abertos = []
         if c.confirmacao:
-            abertos = [ln.efetivo for ln in linhas if not ln.lancamento.confirmado and ln.efetivo] + [
+            abertos = [ln.efetivo for ln in linhas if not ln.lancamento.confirmado] + [
                 k.total for k in meus_cartoes if not k.confirmada and k.total]
         resumos.append(ResumoConta(
             conta=c, saldo_anterior=anterior, linhas=linhas, cartoes=meus_cartoes,
@@ -391,19 +391,20 @@ def resumo_mes(db: Session, comp: int) -> ResumoMes:
 def despesas_confirmadas(db: Session, comp: int) -> bool:
     """True se o mês tem despesas e todas já receberam o ✓.
 
-    Só contam despesas (valor negativo) de contas com a marcação ligada, incluindo
-    a fatura e as compras do cartão. Um mês sem nenhuma despesa a marcar dá False.
+    Só contam despesas de contas com a marcação ligada, incluindo a fatura e as
+    compras do cartão. Lançamento de valor 0 também conta (ex.: conta cujo valor
+    ainda não chegou); só as entradas ficam de fora. Um mês sem nenhuma despesa a marcar dá False.
     """
     garantir_mes(db, comp)
     resumos, avulsos = _montar(db, comp, _contas(db), {})
     marcas: list[bool] = []
     for rc in resumos:
         if rc.conta.confirmacao:
-            marcas += [ln.lancamento.confirmado for ln in rc.linhas if ln.efetivo < 0]
+            marcas += [ln.lancamento.confirmado for ln in rc.linhas if ln.efetivo <= 0]
             marcas += [k.confirmada for k in rc.cartoes if k.total < 0]
     for k in [k for rc in resumos for k in rc.cartoes] + avulsos:
         if k.conta.confirmacao:
-            marcas += [ln.lancamento.confirmado for ln in k.linhas if ln.efetivo < 0]
+            marcas += [ln.lancamento.confirmado for ln in k.linhas if ln.efetivo <= 0]
     return bool(marcas) and all(marcas)
 
 

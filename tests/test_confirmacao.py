@@ -171,3 +171,14 @@ def test_inicio_ignora_conta_sem_marcacao(cliente):
     cliente.post("/lancamentos/1/confirmar")
     cliente.post("/contas", data={"id": 1, "nome": "Nuconta", "tipo": "corrente", "ordem": 1, "ativa": "1"})
     assert _abre_em(cliente) == "/mes/2026/10"  # nada a marcar: fica no mês vigente
+
+
+def test_despesa_com_valor_zero_tambem_precisa_de_confirmacao(cliente):
+    for desc, v in [("Light", "-200"), ("Gás", "0")]:
+        cliente.post("/lancamentos", data={"comp": OUT, "conta_id": 1, "descricao": desc, "valor": v})
+    r = cliente.post("/lancamentos/1/confirmar")
+    assert "1 item sem ✓" in r.text and "Tudo ✓" not in r.text
+    assert _abre_em(cliente) == "/mes/2026/10"
+    r = cliente.post("/lancamentos/2/confirmar")
+    assert "Tudo ✓" in r.text
+    assert _abre_em(cliente) == "/mes/2026/11"
