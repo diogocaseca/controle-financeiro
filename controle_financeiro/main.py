@@ -213,8 +213,12 @@ def senha(
 # ------------------------------------------------------------------ meses ---
 
 @app.get("/")
-def inicio(request: Request, _u: Usuario = Logado):
-    ano, mes = ano_mes(comp_hoje())
+def inicio(request: Request, _u: Usuario = Logado, db: Session = Depends(banco.get_db)):
+    """Abre o mês vigente ou, se todas as despesas dele já têm ✓, o próximo."""
+    comp = comp_hoje()
+    if servicos.despesas_confirmadas(db, comp):
+        comp += 1
+    ano, mes = ano_mes(comp)
     return ir(request, f"/mes/{ano}/{mes}")
 
 

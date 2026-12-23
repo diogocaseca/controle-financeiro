@@ -78,9 +78,9 @@
 {% block conteudo %}
 {% set ap, mp = ano_mes(comp - 1) %}{% set an, mn = ano_mes(comp + 1) %}
 {% set ah, mh = ano_mes(comp_hoje) %}
-{{ barra_tempo(nome_comp(comp), comp|mes_input, "mes", comp == comp_hoje, base ~ "/",
+{{ barra_tempo(nome_comp(comp), comp|mes_input, "mes", comp == comp_hoje, base ~ "/mes/" ~ ah ~ "/" ~ mh,
                base ~ "/mes/" ~ ap ~ "/" ~ mp, base ~ "/mes/" ~ an ~ "/" ~ mn, "Mês anterior", "Próximo mês",
-               [("Ver o ano " ~ ano, base ~ "/ano/" ~ ano), ("Ir para o mês atual", base ~ "/")], "Escolher mês") }}
+               [("Ver o ano " ~ ano, base ~ "/ano/" ~ ano), ("Ir para o mês atual", base ~ "/mes/" ~ ah ~ "/" ~ mh)], "Escolher mês") }}
 
 {% for rc in resumo.contas %}
 <div class="kpis">

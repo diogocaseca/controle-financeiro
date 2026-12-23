@@ -388,6 +388,25 @@ def resumo_mes(db: Session, comp: int) -> ResumoMes:
     return resumo
 
 
+def despesas_confirmadas(db: Session, comp: int) -> bool:
+    """True se o mês tem despesas e todas já receberam o ✓.
+
+    Só contam despesas (valor negativo) de contas com a marcação ligada, incluindo
+    a fatura e as compras do cartão. Um mês sem nenhuma despesa a marcar dá False.
+    """
+    garantir_mes(db, comp)
+    resumos, avulsos = _montar(db, comp, _contas(db), {})
+    marcas: list[bool] = []
+    for rc in resumos:
+        if rc.conta.confirmacao:
+            marcas += [ln.lancamento.confirmado for ln in rc.linhas if ln.efetivo < 0]
+            marcas += [k.confirmada for k in rc.cartoes if k.total < 0]
+    for k in [k for rc in resumos for k in rc.cartoes] + avulsos:
+        if k.conta.confirmacao:
+            marcas += [ln.lancamento.confirmado for ln in k.linhas if ln.efetivo < 0]
+    return bool(marcas) and all(marcas)
+
+
 def resumo_controles(db: Session, comp: int) -> list[ResumoControle]:
     saida = []
     for ctl in db.scalars(select(Controle).where(Controle.ativo).order_by(Controle.grupo, Controle.nome)):

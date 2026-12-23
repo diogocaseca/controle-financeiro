@@ -130,3 +130,44 @@ def test_conta_nova_vem_com_marcacao(cliente):
     cliente.post("/contas", data={"nome": "Itaú", "tipo": "corrente", "ordem": 3, "confirmacao": "1"})
     r = cliente.get("/contas")
     assert r.text.count('name="confirmacao" value="1" checked') == 4  # 3 contas + formulário de nova
+
+
+def _abre_em(cliente):
+    return cliente.get("/", follow_redirects=False).headers["location"].split("?")[0]
+
+
+def test_inicio_abre_proximo_mes_quando_despesas_confirmadas(cliente):
+    novo = lambda conta, desc, v: cliente.post(
+        "/lancamentos", data={"comp": OUT, "conta_id": conta, "descricao": desc, "valor": v})
+    assert _abre_em(cliente) == "/mes/2026/10"  # mês vazio não avança
+
+    novo(1, "Salário", "10000")  # 1: entrada sem ✓ não segura o mês
+    assert _abre_em(cliente) == "/mes/2026/10"
+    novo(1, "Light", "-200")  # 2
+    assert _abre_em(cliente) == "/mes/2026/10"
+    cliente.post("/lancamentos/2/confirmar")
+    assert _abre_em(cliente) == "/mes/2026/11"
+    # "Agora" continua levando ao mês do calendário
+    assert 'href="/mes/2026/10"' in cliente.get("/mes/2026/12").text
+
+    # despesa nova sem ✓: volta ao mês vigente
+    novo(1, "Gás", "-50")  # 3
+    assert _abre_em(cliente) == "/mes/2026/10"
+    cliente.post("/lancamentos/3/confirmar")
+    assert _abre_em(cliente) == "/mes/2026/11"
+
+    # cartão: precisa do ✓ na compra e na fatura
+    novo(2, "Compra", "-30")  # 4
+    cliente.post(f"/faturas/2/{OUT}/confirmar")
+    assert _abre_em(cliente) == "/mes/2026/10"
+    cliente.post("/lancamentos/4/confirmar")
+    assert _abre_em(cliente) == "/mes/2026/11"
+    cliente.post(f"/faturas/2/{OUT}/confirmar")
+    assert _abre_em(cliente) == "/mes/2026/10"
+
+
+def test_inicio_ignora_conta_sem_marcacao(cliente):
+    cliente.post("/lancamentos", data={"comp": OUT, "conta_id": 1, "descricao": "Light", "valor": "-200"})
+    cliente.post("/lancamentos/1/confirmar")
+    cliente.post("/contas", data={"id": 1, "nome": "Nuconta", "tipo": "corrente", "ordem": 1, "ativa": "1"})
+    assert _abre_em(cliente) == "/mes/2026/10"  # nada a marcar: fica no mês vigente

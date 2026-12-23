@@ -7,7 +7,7 @@
 {% set ah, mh = ano_mes(comp_hoje) %}
 {{ barra_tempo(ano, "%04d-%02d"|format(ano, mh), "ano", ano == ah, base ~ "/ano/" ~ ah,
                base ~ "/ano/" ~ (ano - 1), base ~ "/ano/" ~ (ano + 1), "Ano anterior", "Próximo ano",
-               [("Ver o mês atual", base ~ "/"), ("Ir para o ano atual", base ~ "/ano/" ~ ah)], "Escolher ano") }}
+               [("Ver o mês atual", base ~ "/mes/" ~ ah ~ "/" ~ mh), ("Ir para o ano atual", base ~ "/ano/" ~ ah)], "Escolher ano") }}
 <section class="card" style="overflow-x:auto">
   <table>
     <thead><tr><th>Mês</th><th class="num">Entradas</th><th class="num">Saídas</th><th class="num">Fatura</th><th class="num">Saldo</th></tr></thead>
